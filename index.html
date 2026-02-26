@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Yara Layla - Menu Pedas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff3f3;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    /* Halaman login */
+    #loginPage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    #loginForm {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    #loginForm h2 {
+      text-align: center;
+      color: #ff4d4d;
+    }
+    #loginForm input {
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    #loginForm button {
+      width: 100%;
+      padding: 10px;
+      background: #ff4d4d;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #loginForm button:hover {
+      background: #ff1a1a;
+    }
+    .error {
+      color: red;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    /* Halaman menu */
+    #menuPage {
+      display: none;
+    }
+    header {
+      text-align: center;
+      background: #ff4d4d;
+      color: white;
+      padding: 20px 0;
+    }
+    header p {
+      margin: 5px 0 0;
+      font-style: italic;
+    }
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+    .menu, .order {
+      background: #fff;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      flex: 1 1 300px;
+    }
+    .menu-item {
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+    .menu-item h3 {
+      margin: 0;
+      color: #ff1a1a;
+    }
+    .menu-item p {
+      margin: 5px 0;
+    }
+    .menu-item span {
+      font-weight: bold;
+    }
+    button {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff1a1a;
+    }
+    footer {
+      text-align: center;
+      padding: 15px 0;
+      background: #ff4d4d;
+      color: white;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Halaman Login -->
+  <div id="loginPage">
+    <form id="loginForm">
+      <h2>Login Café Yara Layla</h2>
+      <input type="text" id="username" placeholder="username" required>
+      <input type="password" id="password" placeholder="password" required>
+      <button type="submit">Login</button>
+      <p class="error" id="errorMsg"></p>
+    </form>
+  </div>
+
+  <!-- Halaman Menu -->
+  <div id="menuPage">
+    <header>
+      <h1>Café Yara Layla</h1>
+      <p>Menu Pedas Favorit Kami!</p>
+    </header>
+
+    <main>
+      <section class="menu">
+        <h2>Menu Pedas</h2>
+        <div class="menu-item" data-price="25000">
+          <h3>Paket Ayam Geprek</h3>
+          <p>Pedas level 5 🌶🌶🌶🌶🌶</p>
+          <span>Rp25.000</span>
+          <button onclick="addToOrder('Ayam Geprek', 25000)">Tambah ke Pesanan</button>
+        </div>
+
+        <div class="menu-item" data-price="20000">
+          <h3>Mie Pedas</h3>
+          <p>Pedas level 4 🌶🌶🌶🌶</p>
+          <span>Rp20.000</span>
+          <button onclick="addToOrder('Mie Pedas', 20000)">Tambah ke Pesanan</button>
+        </div>
+
+        <div class="menu-item" data-price="30000">
+          <h3>Kerang Bumbu Pedas</h3>
+          <p>Pedas level 3 🌶🌶🌶</p>
+          <span>Rp30.000</span>
+          <button onclick="addToOrder('Kerang Bumbu Pedas', 30000)">Tambah ke Pesanan</button>
+        </div>
+
+        <div class="menu-item" data-price="18000">
+          <h3>Tahu Pedas</h3>
+          <p>Pedas level 2 🌶🌶</p>
+          <span>Rp18.000</span>
+          <button onclick="addToOrder('Tahu Pedas', 18000)">Tambah ke Pesanan</button>
+        </div>
+      </section>
+
+      <section class="order">
+        <h2>Pesanan Anda</h2>
+        <ul id="orderList"></ul>
+        <p>Total: Rp<span id="total">0</span></p>
+        <button onclick="checkout()">Checkout</button>
+        <button onclick="logout()">Logout</button>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Café Yara Layla</p>
+    </footer>
+  </div>
+
+  <script>
+    // Login
+    const loginForm = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const loginPage = document.getElementById('loginPage');
+    const menuPage = document.getElementById('menuPage');
+
+    const USERNAME = "yara layla";
+    const PASSWORD = "12345";
+
+    loginForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const usernameInput = document.getElementById('username').value;
+      const passwordInput = document.getElementById('password').value;
+
+      if(usernameInput === USERNAME && passwordInput === PASSWORD){
+        loginPage.style.display = "none";
+        menuPage.style.display = "block";
+      } else {
+        errorMsg.textContent = "Username atau password salah!";
+      }
+    });
+
+    // Menu Pesanan
+    let order = [];
+    let total = 0;
+
+    function addToOrder(item, price) {
+      order.push({ name: item, price: price });
+      total += price;
+      renderOrder();
+    }
+
+    function renderOrder() {
+      const orderList = document.getElementById('orderList');
+      const totalSpan = document.getElementById('total');
+      orderList.innerHTML = '';
+      order.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} - Rp${item.price}`;
+        orderList.appendChild(li);
+      });
+      totalSpan.textContent = total;
+    }
+
+    function checkout() {
+      if(order.length === 0){
+        alert("Pesanan Anda kosong!");
+      } else {
+        alert(`Total pembayaran Anda: Rp${total}\nTerima kasih telah memesan di Café Yara Layla!`);
+        order = [];
+        total = 0;
+        renderOrder();
+      }
+    }
+
+    function logout() {
+      order = [];
+      total = 0;
+      renderOrder();
+      menuPage.style.display = "none";
+      loginPage.style.display = "flex";
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      errorMsg.textContent = '';
+    }
+  </script>
+</body>
+</html>
